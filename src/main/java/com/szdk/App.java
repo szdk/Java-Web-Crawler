@@ -36,6 +36,34 @@ public class App {
         System.out.println("  Output CSV    : " + outputFile);
         System.out.println();
 
-        //todo crawler
+        long startTime = System.currentTimeMillis();
+
+        try (CsvWriter csvWriter = new CsvWriter(outputFile)) {
+            Crawler crawler = new Crawler(
+                startUrl,
+                maxDepth,
+                scanExternal,
+                rateLimitMs,
+                regex,
+                csvWriter,
+                threadPoolSize
+            );
+            crawler.run();
+
+            long elapsedMs = System.currentTimeMillis() - startTime;
+
+            System.out.println();
+            System.out.println("=========================================");
+            System.out.println("Crawl complete.");
+            System.out.println("  Pages fetched : " + crawler.getPagesFetched());
+            System.out.println("  Pages failed  : " + crawler.getPagesFailed());
+            System.out.println("  Matches found : " + crawler.getMatchesFound());
+            System.out.println("  Time elapsed  : " + (elapsedMs / 1000.0) + " s");
+            System.out.println("  Results saved to: " + outputFile);
+            System.out.println("=========================================");
+
+        } catch (IOException e) {
+            System.err.println("Failed to open output CSV file: " + e.getMessage());
+        }
     }
 }
