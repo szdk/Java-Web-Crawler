@@ -12,6 +12,7 @@ import java.util.concurrent.atomic.AtomicLong;
 public class CsvWriter implements AutoCloseable {
 
     private static final String[] STOP_WRITING = new String[0];
+    private static final int FLUSH_EVERY = 20;
 
     private final BlockingQueue<String[]> queue = new LinkedBlockingQueue<>();
     private final Thread writerThread;
@@ -31,6 +32,7 @@ public class CsvWriter implements AutoCloseable {
 
     private void drainLoop(BufferedWriter writer) {
         try {
+            int notFlushed = 0;
             while (true) {
                 String[] row = queue.take();
                 if (row == STOP_WRITING) {
@@ -41,8 +43,14 @@ public class CsvWriter implements AutoCloseable {
                 writer.write(escapeCsv(row[1]));
                 writer.newLine();
                 rowsWritten.incrementAndGet();
-                writer.flush();
+
+                notFlushed++;
+                if (notFlushed >= FLUSH_EVERY) {
+                    notFlushed = 0;
+                    writer.flush();
+                }
             }
+            writer.flush();
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         } catch (IOException e) {
