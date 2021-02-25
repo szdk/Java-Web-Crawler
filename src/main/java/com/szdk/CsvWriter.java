@@ -36,9 +36,9 @@ public class CsvWriter implements AutoCloseable {
                 if (row == STOP_WRITING) {
                     break;
                 }
-                writer.write(row[0]);
+                writer.write(escapeCsv(row[0]));
                 writer.write(",");
-                writer.write(row[1]);
+                writer.write(escapeCsv(row[1]));
                 writer.newLine();
                 rowsWritten.incrementAndGet();
                 writer.flush();
@@ -52,6 +52,16 @@ public class CsvWriter implements AutoCloseable {
                 writer.close();
             } catch (IOException ignored) {}
         }
+    }
+
+    private String escapeCsv(String value) {
+        if (value == null) {
+            return "";
+        }
+        String flattened = value.replace("\r\n", " ").replace("\n", " ").replace("\r", " ");
+        boolean needsQuoting = flattened.contains(",") || flattened.contains("\"");
+        String escaped = flattened.replace("\"", "\"\"");
+        return needsQuoting ? "\"" + escaped + "\"" : escaped;
     }
 
     public boolean writeRow(String matchedContent, String url) {
